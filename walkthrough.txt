@@ -1,0 +1,16 @@
+testing
+Here's a concise testing-strategy summary you can walk a judge through:
+
+1. Model validation (train/test split) — 50k synthetic historical readings split 80/20; IsolationForest trained only on normal-operating data (not contaminated by failure examples); XGBoost accuracy/F1 reported in models/metrics.json (96.6% failure-risk, 79% failure-mode — honestly lower since modes share overlapping signatures).
+
+2. Integration testing (live endpoint verification) — every API endpoint tested against the actually-running server via curl, not just unit-tested in isolation: ingestion → anomaly → prediction → alert → work order → CMMS ticket, full chain confirmed end-to-end multiple times across different feature additions.
+
+3. Edge-case testing — sensor dropout (null values → forward-filled + flagged), out-of-range values (clipped + flagged), LLM unavailable (deterministic fallback path exercised with no API key configured), zero-baseline features in the explainability calc (caught a real bug — deviation blew up to 144100000% — fixed and re-verified).
+
+4. Regression testing via live bug discovery — e.g. the "only EQ-100 shown" issue: reproduced by running the server 100+ seconds and inspecting the raw alerts table, root-caused to missing deduplication, fixed, then re-verified with the same live-run method to confirm exactly one alert per asset.
+
+5. Dynamic-configuration testing — added a test machine via API, confirmed it appeared in live telemetry within 5 seconds with zero restart; deleted it and confirmed full cleanup from every in-memory store — proving the "configurable to any plant/machine" claim is real, not just UI theater.
+
+6. Data-quality testing — synthetic dataset checked for class balance across all 4 failure modes plus a "never fails" class, to avoid a degenerate always-predict-failure model.
+
+**************************
