@@ -1,0 +1,27 @@
+**********************************
+py -3.12 -m venv venv
+.\venv\Scripts\activate
+pip install -r .\requirements.txt
+python -m app.ml.data_generation
+python -m app.ml.train
+
+uvicorn app.main:app --reload --port 8000
+
+**********************************
+
+
+
+
+
+
+
+py -3.12 -m venv venv
+Powershell - setup - Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+.\venv\Scripts\activate
+
+pip install streamlit pdfminer.six langchain-text-splitters langchain-community langchain-openai chromadb httpx tiktoken python-dotenv
+
+
+cd predictive_maintenance_platform
+python -m app.ml.data_generation
+python -m app.ml.train
